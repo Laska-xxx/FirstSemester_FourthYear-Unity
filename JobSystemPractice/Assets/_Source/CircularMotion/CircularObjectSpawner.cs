@@ -29,6 +29,8 @@ namespace CircularMotion
         private float _angle;
         private float _nextLogTime;
 
+        public int SpawnedObjectCount => _objects?.Length ?? 0;
+
         private void Start()
         {
             if (objectPrefab == null)
