@@ -8,7 +8,8 @@ namespace Core
 {
     public class GameStartup : MonoBehaviour
     {
-        [SerializeField] private Transform ball;
+        [SerializeField] private Transform ballPrefab;
+        [SerializeField] private int ballCount = 1000;
         [SerializeField] private float forwardSpeed;
         [SerializeField] private float lateralAmplitude;
         [SerializeField] private float lateralFrequency;
@@ -18,6 +19,7 @@ namespace Core
         private ProtoWorld _world;
         private IProtoSystems _systems;
         private ProtoEntity _counterEntity;
+        private const float BallSpacing = 1.25f;
 
         private void Start()
         {
@@ -25,8 +27,8 @@ namespace Core
             _world = new ProtoWorld(_aspect);
             counterValue = _aspect.Counters.NewEntity(out _counterEntity).Value;
 
-            if (ball != null)
-                CreateBallEntity();
+            if (ballPrefab != null && ballCount > 0)
+                CreateBalls();
 
             _systems = new ProtoSystems(_world);
             _systems
@@ -51,7 +53,22 @@ namespace Core
             _aspect = null;
         }
 
-        private void CreateBallEntity()
+        private void CreateBalls()
+        {
+            int columns = Mathf.CeilToInt(Mathf.Sqrt(ballCount));
+            int rows = (ballCount - 1) / columns + 1;
+            var gridCenterOffset = new Vector3(columns - 1, rows - 1, 0f) * (BallSpacing * 0.5f);
+            var firstPosition = transform.position - gridCenterOffset;
+
+            for (int index = 0; index < ballCount; index++)
+            {
+                var offset = new Vector3(index % columns, index / columns, 0f) * BallSpacing;
+                var ball = Instantiate(ballPrefab, firstPosition + offset, ballPrefab.rotation, transform);
+                CreateBallEntity(ball);
+            }
+        }
+
+        private void CreateBallEntity(Transform ball)
         {
             _aspect.BallMovements.NewEntity(out _) = new BallMovement
             {
