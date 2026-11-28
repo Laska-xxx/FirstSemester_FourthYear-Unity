@@ -1,3 +1,4 @@
+using Core;
 using Features.Counters.Data;
 using Leopotam.EcsProto;
 
@@ -11,7 +12,7 @@ namespace Features.Counters.Runtime
         public void Init(IProtoSystems systems)
         {
             var world = systems.World();
-            var aspect = (CounterAspect)world.Aspect(typeof(CounterAspect));
+            var aspect = (GameAspect)world.Aspect(typeof(GameAspect));
 
             _counterPool = aspect.Counters;
             _counters.Init(world);
